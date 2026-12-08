@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vida Útil de Productos</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef3f8;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 450px;
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px #0002;
+}
+h2 {
+  text-align: center;
+  color: #1769aa;
+}
+p { color: #555; text-align: center; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin-top: 7px;
+  border: 1px solid #bbb;
+  border-radius: 9px;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 22px;
+  border: none;
+  border-radius: 10px;
+  background: #1769aa;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+}
+#resultado {
+  display: none;
+  margin-top: 22px;
+  padding: 18px;
+  background: #e8f5e9;
+  border-radius: 12px;
+  text-align: center;
+}
+#porcentaje {
+  font-size: 38px;
+  font-weight: bold;
+  color: #168044;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>📦 VIDA ÚTIL</h2>
+<p>Calculadora de vida útil de productos</p>
+
+<label>Fecha de elaboración</label>
+<input type="date" id="elaboracion">
+
+<label>Fecha de caducidad</label>
+<input type="date" id="caducidad">
+
+<button onclick="calcular()">CALCULAR VIDA ÚTIL</button>
+
+<div id="resultado">
+<h3 id="estado"></h3>
+<div id="porcentaje"></div>
+<p id="detalle"></p>
+</div>
+</div>
+
+<script>
+function calcular() {
+ const e = document.getElementById("elaboracion").value;
+ const c = document.getElementById("caducidad").value;
+ const r = document.getElementById("resultado");
+
+ if (!e || !c) {
+   alert("Ingresa ambas fechas.");
+   return;
+ }
+
+ const inicio = new Date(e + "T12:00:00");
+ const fin = new Date(c + "T12:00:00");
+ const hoy = new Date();
+ hoy.setHours(12,0,0,0);
+
+ const total = Math.round((fin-inicio)/86400000);
+ const transcurrido = Math.round((hoy-inicio)/86400000);
+
+ if (total <= 0) {
+   alert("La fecha de caducidad debe ser posterior a la elaboración.");
+   return;
+ }
+
+ const restante = Math.max(0, Math.min(100,
+   ((fin-hoy)/(fin-inicio))*100));
+
+ const usado = 100-restante;
+ let estado = "";
+
+ if (hoy < inicio) {
+   estado = "Producto aún no elaborado";
+ } else if (hoy > fin) {
+   estado = "PRODUCTO CADUCADO";
+ } else if (hoy.getTime() === fin.getTime()) {
+   estado = "Último día de vigencia";
+ } else {
+   estado = "Producto vigente";
+ }
+
+ document.getElementById("estado").textContent = estado;
+ document.getElementById("porcentaje").textContent =
+   restante.toFixed(1) + "%";
+ document.getElementById("detalle").textContent =
+   "Vida útil consumida: " + usado.toFixed(1) +
+   "% | Días transcurridos: " + transcurrido +
+   " | Días totales: " + total;
+
+ r.style.display = "block";
+}
+</script>
+</body>
+</html>
